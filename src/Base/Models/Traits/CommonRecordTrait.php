@@ -12,4 +12,12 @@ use ByTIC\Records\Behaviors\HasForms\HasFormsRecordTrait;
 trait CommonRecordTrait
 {
     use HasFormsRecordTrait;
+
+    /**
+     * Declared abstract by the ORM, which never calls it on a record.
+     */
+    public function getRegistry()
+    {
+        return null;
+    }
 }

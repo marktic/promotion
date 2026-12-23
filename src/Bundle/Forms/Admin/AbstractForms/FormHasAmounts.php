@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Marktic\Promotion\Bundle\Forms\Admin\AbstractForms;
 
+use Marktic\Promotion\PromotionActions\Commands\PercentageDiscountActionCommand;
 use Marktic\Promotion\Base\Models\PromotionPools\PromotionPoolWithCurrencies;
 use Marktic\Promotion\Bundle\Models\CartPromotions\CartPromotion;
 use Marktic\Promotion\PromotionActions\Models\PromotionAction;
@@ -80,13 +81,19 @@ trait FormHasAmounts
         }
         $value = $input->getValue();
         if (!is_numeric($value)) {
-            $input->addError(PromotionModels::promotionActions()->getMessage('form.amount.nan'));
+            $input->addError(PromotionModels::promotions()->getMessage('form.amount.nan'));
 
             return;
         }
 
-        if ('percentage' == $this->amountType() && abs($value) > 100) {
-            $input->addError(PromotionModels::promotionActions()->getMessage('form.amount.percentage-toobig'));
+        if ($value < 0) {
+            $input->addError(PromotionModels::promotions()->getMessage('form.amount.negative'));
+
+            return;
+        }
+
+        if ('percentage' === $this->amountType() && $value > 100) {
+            $input->addError(PromotionModels::promotions()->getMessage('form.amount.percentage-toobig'));
         }
     }
 
@@ -115,6 +122,8 @@ trait FormHasAmounts
         $pool = $this->getModel()->getPromotionPool();
         if (!method_exists($pool, PromotionPoolWithCurrencies::CURRENCIES_METHOD)) {
             $this->currencies = [];
+
+            return;
         }
         $this->currencies = $pool->getPromotionPoolCurrencies();
     }
@@ -135,6 +144,6 @@ trait FormHasAmounts
 
     protected function amountType(): string
     {
-        return 'money';
+        return PercentageDiscountActionCommand::NAME === $this->getModelAmounts()->getType() ? 'percentage' : 'money';
     }
 }

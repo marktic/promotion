@@ -6,6 +6,7 @@ namespace Marktic\Promotion\PromotionActions\Presentation;
 
 use Marktic\Promotion\PromotionActions\Models\PromotionAction;
 use Marktic\Promotion\Utility\PromotionModels;
+use Nip\Utility\EncodedHtmlString;
 
 class ActionHtml
 {
@@ -46,11 +47,11 @@ class ActionHtml
 
     protected function renderTypeLabel(): string
     {
-        return PromotionModels::promotionActions()->translate('type.' . $this->action->getType());
+        return PromotionModels::promotionActions()->translate('types.' . $this->action->getType());
     }
 
-    protected function renderConfiguration(): string|false
+    protected function renderConfiguration(): string
     {
-        return json_encode($this->action->getConfiguration()->jsonSerialize());
+        return EncodedHtmlString::encode(json_encode($this->action->getConfiguration()->jsonSerialize()), false);
     }
 }

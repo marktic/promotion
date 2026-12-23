@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Marktic\Promotion\PromotionRules\Conditions;
 
-use Marktic\Promotion\Base\Configurations\ModelConfiguration;
 use Marktic\Promotion\Base\Validations\ValidationResult;
 use Marktic\Promotion\PromotionSubjects\Models\PromotionSubjectInterface;
 
 class ItemTotalRuleCondition implements RuleConditionInterface
 {
+    use DescribesConfiguration;
+
     public const NAME = 'item_total';
 
     public const CONF_MIN_AMOUNT = 'min_amount';
@@ -28,26 +29,6 @@ class ItemTotalRuleCondition implements RuleConditionInterface
         }
 
         return ValidationResult::valid();
-    }
-
-    public function describeConfiguration(ModelConfiguration $configuration): string
-    {
-        $array = $configuration->toArray();
-        array_walk(
-            $array,
-            function (&$value, $key) {
-                $value = sprintf(
-                    '<span class="badge bg-secondary">
-                            <strong class="text-uppercase">%s</strong>:
-                            %s
-                        </span>',
-                    $key,
-                    print_r($value, true)
-                );
-            }
-        );
-
-        return implode(' | ', $array);
     }
 
     public function basicConfiguration(): array

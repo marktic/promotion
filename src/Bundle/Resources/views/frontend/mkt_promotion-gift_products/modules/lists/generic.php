@@ -4,7 +4,9 @@
 
 use Marktic\Promotion\GiftProducts\Models\GiftProduct;
 use Marktic\Promotion\Utility\PromotionModels;
+use Nip\View\View;
 
+/** @var View $this */
 $items = $items ?? ($this->get('items') ?? []);
 ?>
 

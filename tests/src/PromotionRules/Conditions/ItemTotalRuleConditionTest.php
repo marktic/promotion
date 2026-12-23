@@ -4,17 +4,14 @@ declare(strict_types=1);
 
 namespace Marktic\Promotion\Tests\PromotionRules\Conditions;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Marktic\Promotion\PromotionRules\Conditions\ItemTotalRuleCondition;
 use Marktic\Promotion\PromotionSubjects\Models\PromotionSubjectInterface;
 use PHPUnit\Framework\TestCase;
 
 class ItemTotalRuleConditionTest extends TestCase
 {
-    /**
-     * @return void
-     *
-     * @dataProvider data_validate
-     */
+    #[DataProvider('data_validate')]
     public function testValidate($amount, $config, $resultBool)
     {
         $condition = new ItemTotalRuleCondition();
@@ -24,7 +21,7 @@ class ItemTotalRuleConditionTest extends TestCase
         self::assertSame($resultBool, $result->isValid());
     }
 
-    public function data_validate(): array
+    public static function data_validate(): array
     {
         $return = [];
         // NO CONDITIONS

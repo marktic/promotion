@@ -19,6 +19,7 @@ use Marktic\Promotion\Utility\PromotionModels;
 class CreatePromotionForGiftProduct extends Action
 {
     public const CODE_PREFIX = 'gift-';
+    protected const CODE_PATTERN = '^' . self::CODE_PREFIX . '[0-9a-f]{32}$';
     public const PROMOTION_OPTION_GIFT_ID = 'gift_product_id';
 
     use HasSubject;
@@ -34,16 +35,31 @@ class CreatePromotionForGiftProduct extends Action
         return $promotion;
     }
 
+    /**
+     * The promotion of a gift product gives a full discount and is only used through the codes of its gift cards.
+     * Its own code must never be redeemable. Older ones can also be computed from the product id.
+     */
+    public static function isInternalCode(?string $code): bool
+    {
+        return 1 === preg_match('/' . self::CODE_PATTERN . '/iD', trim((string) $code));
+    }
+
+    /**
+     * The code is random, so the promotion is found through the gift cards of the product that already use it.
+     */
     protected function findPromotion()
     {
+        $cardsTable = PromotionModels::giftCards()->getTable();
         $promotionRepository = PromotionModels::promotions();
         $promotion = $promotionRepository->findOneByParams(
             [
                 'where' => [
                     ['pool = ?', $this->getSubject()->getPool()],
                     ['pool_id = ?', $this->getSubject()->getPoolId()],
-                    ['code = ?', $this->generateCodeForProduct()],
-                ]
+                    ['code REGEXP ?', self::CODE_PATTERN],
+                    ["id IN (SELECT promotion_id FROM `$cardsTable` WHERE product_id = ?)", $this->getSubject()->id],
+                ],
+                'order' => [['id', 'ASC']],
             ]
         );
         return $promotion;
@@ -63,7 +79,7 @@ class CreatePromotionForGiftProduct extends Action
         $promotion = PromotionModels::promotions()->getNew();
         $promotion->setPool($this->getSubject()->getPool());
         $promotion->setPoolId($this->getSubject()->getPoolId());
-        $promotion->setCode($this->generateCodeForProduct());
+        $promotion->setCode(self::generateCode());
         $promotion->setType(CouponCode::NAME);
         $promotion->setUsageLimit(999);
         $promotion->setName(
@@ -76,11 +92,9 @@ class CreatePromotionForGiftProduct extends Action
         return $promotion;
     }
 
-    protected function generateCodeForProduct()
+    protected static function generateCode(): string
     {
-        $code = 'gift-';
-        $code .= md5((string)$this->getSubject()->id);
-        return $code;
+        return self::CODE_PREFIX . bin2hex(random_bytes(16));
     }
 
     protected function createNewPromotionAction(CartPromotion $promotion)

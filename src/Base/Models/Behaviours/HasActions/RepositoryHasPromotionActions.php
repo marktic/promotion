@@ -17,7 +17,7 @@ trait RepositoryHasPromotionActions
 
     protected function initRelationsPromotions()
     {
-        $this->initRelationsPromotionRules();
+        $this->initRelationsPromotionActions();
     }
 
     protected function initRelationsPromotionActions(): void

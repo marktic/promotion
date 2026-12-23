@@ -15,14 +15,9 @@ class PromotionAction extends Record implements PromotionActionInterface
     use CommonRecordTrait;
     use PromotionActionTrait;
 
-    public function __construct(array $data = null)
+    public function __construct(?array $data = null)
     {
         parent::__construct($data);
         $this->registerCastConfiguration();
-    }
-
-    public function getRegistry(): void
-    {
-        // TODO: Implement getRegistry() method.
     }
 }

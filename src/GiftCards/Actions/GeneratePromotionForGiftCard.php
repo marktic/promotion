@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Marktic\Promotion\GiftCards\Actions;
 
+use Marktic\Promotion\PromotionCodes\Models\PromotionCode;
 use Bytic\Actions\Action;
 use Bytic\Actions\Behaviours\HasSubject\HasSubject;
 use Marktic\Promotion\CartPromotions\Models\CartPromotion;
@@ -14,7 +15,6 @@ use Marktic\Promotion\PromotionCodes\Generator\Codes\UniqueCodeGenerator;
 use Marktic\Promotion\PromotionCodes\Generator\Instruction\CodeGeneratorInstruction;
 use Marktic\Promotion\Utility\PromotionModels;
 use Nip\I18n\TranslatableMessage;
-use Nip\Utility\Str;
 
 /**
  * @method GiftCard getSubject()
@@ -22,6 +22,8 @@ use Nip\Utility\Str;
 class GeneratePromotionForGiftCard extends Action
 {
     use HasSubject;
+
+    protected const CODE_LENGTH = 12;
 
     public function handle()
     {
@@ -61,7 +63,7 @@ class GeneratePromotionForGiftCard extends Action
     {
         $message = TranslatableMessage::create(
             PromotionModels::giftCards()->getTranslateRoot()
-            . 'messages.promotion_code'
+            . '.messages.promotion_code'
             . '.' . $message,
             $params
         )->__toString();
@@ -80,33 +82,22 @@ class GeneratePromotionForGiftCard extends Action
 
     /**
      * @param CartPromotion $promotion
-     * @return \Marktic\Promotion\PromotionCodes\Models\PromotionCode
      */
-    protected function createPromotionCodeRecord($promotion)
+    protected function createPromotionCodeRecord($promotion): PromotionCode
     {
-//        $codes = $promotion->getPromotionCodes();
-        $UniqueCode = $this->generateCodeForCard();
-//        $code = null;
-//        if ($codes->count() == 1) {
-//            $firstCode = $codes->first();
-//            if (Str::startsWith($firstCode->getCode(), CreatePromotionForGiftProduct::CODE_PREFIX)) {
-//                $code = $firstCode;
-//            }
-//        }
-//        if ($code === null) {
         $code = PromotionModels::promotionCodes()->getNew();
         $code->setPromotionId($promotion->id);
-//        }
-        $code->setCode($UniqueCode);
+        $code->setCode($this->generateCodeForCard());
         $code->setUsageLimit(1);
-        $code->save();
+        $code->insert();
+
         return $code;
     }
 
     protected function generateCodeForCard(): string
     {
         $instructions = CodeGeneratorInstruction::default();
-        $instructions->setCodeLength(6);
+        $instructions->setCodeLength(self::CODE_LENGTH);
         return UniqueCodeGenerator::oneFor($instructions);
     }
 }

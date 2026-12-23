@@ -16,6 +16,8 @@ use Nip\Records\AbstractModels\RecordManager;
 
 /**
  * @property GiftProduct $resultRecord
+ *
+ * @phpstan-consistent-constructor
  */
 class CreateGiftProduct extends Action
 {

@@ -15,14 +15,9 @@ class PromotionRule extends Record implements PromotionRuleInterface
     use CommonRecordTrait;
     use PromotionRuleTrait;
 
-    public function __construct(array $data = null)
+    public function __construct(?array $data = null)
     {
         parent::__construct($data);
         $this->registerCastConfiguration();
-    }
-
-    public function getRegistry(): void
-    {
-        // TODO: Implement getRegistry() method.
     }
 }

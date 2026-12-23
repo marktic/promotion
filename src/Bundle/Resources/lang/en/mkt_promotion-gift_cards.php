@@ -22,4 +22,6 @@ return [
     'mkt_promotion-gift_cards.messages.promotion_code.dnx' => 'Promotion code not created',
     'mkt_promotion-gift_cards.messages.promotion_code.generated' => 'Promotion code generated',
     'mkt_promotion-gift_cards.messages.edit' => 'Gift Card saved',
+    'mkt_promotion-gift_cards.messages.promotion_code.already_generated' => 'The gift card already has a promotion code',
+    'mkt_promotion-gift_cards.messages.promotion_code.status_invalid' => 'A promotion code cannot be created for a gift card with the status #{status}',
 ];

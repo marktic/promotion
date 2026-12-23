@@ -11,7 +11,7 @@ use Nip\Records\Record;
 
 class FindPromotionsForPool
 {
-    protected Record|PromotionPoolsRecordTrait $pool;
+    protected Record $pool;
     protected CartPromotions $repository;
 
     protected string|null|array $type = null;

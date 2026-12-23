@@ -4,25 +4,26 @@ declare(strict_types=1);
 
 namespace Marktic\Promotion\Bundle\Controllers\Frontend;
 
+use Marktic\Promotion\GiftCards\Models\GiftCard;
+use Marktic\Promotion\Bundle\Controllers\Behaviours\FindsGiftCardByUuid;
+use Marktic\Promotion\Bundle\Controllers\Behaviours\ChecksPoolAccess;
 use ByTIC\Controllers\Behaviors\Models\HasModelLister;
-use Marktic\Promotion\Bundle\Forms\Frontend\GiftCards\BuyForm;
-use Marktic\Promotion\GiftCards\Actions\GenerateForProduct;
-use Marktic\Promotion\GiftProducts\Actions\PriceCalculatorGiftProduct;
-use Marktic\Promotion\GiftProducts\Models\GiftProduct;
-use Nip\Container\Utility\Container;
-use Nip\Records\Record;
 
 /**
- * @method GiftProduct getModelFromRequest()
+ * @method GiftCard getModelFromRequest()
  */
 trait MktPromotionsGiftCardsControllerTrait
 {
     use AbstractControllerTrait;
+    use ChecksPoolAccess;
+    use FindsGiftCardByUuid;
     use HasModelLister;
 
+    /**
+     * The payment is started by the application that uses the package.
+     */
     public function paymentRedirect()
     {
-                
     }
 
     public function thankYou()
@@ -32,25 +33,5 @@ trait MktPromotionsGiftCardsControllerTrait
         $this->payload()->with([
             'giftCard' => $giftCard,
         ]);
-    }
-
-    /**
-     * @param GiftProduct $item
-     */
-    protected function checkItemAccess($item)
-    {
-        $pool = $item->getPromotionPool();
-
-        $this->checkPoolAccess($pool);
-    }
-
-    /**
-     * @param Record $pool
-     *
-     * @return void
-     */
-    protected function checkPoolAccess($pool)
-    {
-        $this->checkAndSetForeignModelInRequest($pool);
     }
 }

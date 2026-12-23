@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Marktic\Promotion\PromotionCodes\Actions;
 
+use Marktic\Promotion\Utility\PromotionCodeFilter;
 use Marktic\Promotion\PromotionCodes\Generator\Codes\UniqueCodeGenerator;
 use Marktic\Promotion\PromotionCodes\Generator\Instruction\CodeGeneratorInstruction;
 use Marktic\Promotion\Promotions\Models\PromotionInterface;
@@ -38,6 +39,7 @@ class GeneratePromotionCodes
 
     public function withFormat(string $format): self
     {
+        $format = PromotionCodeFilter::clean($format);
         $this->format = '' === $format ? '{code}' : $format;
 
         return $this;
@@ -68,7 +70,7 @@ class GeneratePromotionCodes
             $code->setUsed(0);
             $code->setValidFrom($this->promotion->getValidFrom());
             $code->setValidTo($this->promotion->getValidTo());
-            $code->save();
+            $code->insert();
         }
 
         return count($codes);

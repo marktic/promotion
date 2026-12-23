@@ -45,7 +45,7 @@ abstract class AbstractForm extends FormModel
      */
     public function saveToModel()
     {
-        parent::saveToModel();
+        $this->saveToModelWithoutUses(fn () => parent::saveToModel());
         $this->saveToModelDates();
     }
 }

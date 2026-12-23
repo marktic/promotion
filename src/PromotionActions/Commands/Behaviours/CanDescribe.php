@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Marktic\Promotion\PromotionActions\Commands\Behaviours;
 
 use Marktic\Promotion\Base\Configurations\ModelConfiguration;
+use Nip\Utility\EncodedHtmlString;
 
 trait CanDescribe
 {
@@ -27,6 +28,6 @@ trait CanDescribe
      */
     protected function describeConfigurationValue(string $label, $value, $prefix = '', $suffix = ''): string
     {
-        return $label . ': ' . $prefix . $value . $suffix;
+        return EncodedHtmlString::encode($label . ': ' . $prefix . $value . $suffix, false);
     }
 }

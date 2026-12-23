@@ -16,17 +16,9 @@ class GiftProduct extends Record implements HasMedia
     use GiftProductTrait;
     use CommonRecordTrait;
 
-    public function __construct(array $data = null)
+    public function __construct(?array $data = null)
     {
         parent::__construct($data);
         $this->registerCastConfiguration();
-    }
-
-    /**
-     * @return void
-     */
-    public function getRegistry()
-    {
-        // TODO: Implement getRegistry() method.
     }
 }

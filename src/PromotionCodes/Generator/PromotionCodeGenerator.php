@@ -11,11 +11,14 @@ use Marktic\Promotion\Utility\PromotionModels;
 use Nip\Records\AbstractModels\Record;
 use Nip\Records\Collections\Collection;
 
+/**
+ * @deprecated it returns empty records, use the GeneratePromotionCodes action or UniqueCodeGenerator
+ */
 class PromotionCodeGenerator
 {
     protected PromotionCodesRepositoryInterface $repository;
 
-    public function __construct(PromotionCodesRepositoryInterface $repository = null)
+    public function __construct(?PromotionCodesRepositoryInterface $repository = null)
     {
         $this->repository = $repository ?? PromotionModels::promotionCodes();
     }

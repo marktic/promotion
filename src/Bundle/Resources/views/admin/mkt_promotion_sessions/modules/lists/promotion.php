@@ -3,6 +3,7 @@
 use ByTIC\Models\SmartProperties\Properties\Statuses\Generic;
 use Marktic\Promotion\Bundle\Models\PromotionSessions\PromotionSession;
 use Nip\Records\Record;
+use Nip\Utility\EncodedHtmlString;
 use Nip\View\View;
 
 /**
@@ -41,14 +42,14 @@ $type ??= 'view';
             <td>
                 <?php if ($subject instanceof Record) { ?>
                     <a href="<?= $subject->getURL(); ?>">
-                        <?= $subject->getName(); ?>
+                        <?= EncodedHtmlString::encode($subject->getName(), false); ?>
                     </a>
                 <?php } else { ?>
                     ---
                 <?php } ?>
             </td>
             <td>
-                <?= json_encode($item->getConfiguration()->toArray()); ?>
+                <?= EncodedHtmlString::encode(json_encode($item->getConfiguration()->toArray()), false); ?>
             </td>
             <td>
                 <?= $item->created_at; ?>

@@ -6,8 +6,12 @@ namespace Marktic\Promotion\GiftCards\DataObjects;
 
 use ByTIC\DataObjects\Behaviors\Serializable\SerializableTrait;
 use JsonSerializable;
+use Nip\Utility\EncodedHtmlString;
 use Serializable;
 
+/**
+ * @phpstan-consistent-constructor
+ */
 class GiftCardParty implements JsonSerializable, Serializable
 {
     public const TYPE_SENDER = 'sender';
@@ -116,13 +120,15 @@ class GiftCardParty implements JsonSerializable, Serializable
         return $this->toArray();
     }
 
-    public function toHTML()
+    public function toHTML(): string
     {
-        $html = '';
-        $html .= '<strong>' . $this->first_name . ' ' . $this->last_name . '</strong><br />';
-        $html .= '<a href="mailto:' . $this->email . '">' . $this->email . '</a><br />';
-        $html .= '<a href="tel:' . $this->phone . '">' . $this->phone . '</a><br />';
-        return $html;
+        $name = EncodedHtmlString::encode(trim($this->first_name . ' ' . $this->last_name), false);
+        $email = EncodedHtmlString::encode($this->email, false);
+        $phone = EncodedHtmlString::encode($this->phone, false);
+
+        return '<strong>' . $name . '</strong><br />'
+            . '<a href="mailto:' . $email . '">' . $email . '</a><br />'
+            . '<a href="tel:' . $phone . '">' . $phone . '</a><br />';
     }
 }
 

@@ -35,7 +35,7 @@ trait ApplyPromotion
 
         foreach ($promotion->getPromotionActions() as $action) {
             $result = $this
-                ->getActionCommandfor($action)
+                ->getActionCommandFor($action)
                 ->execute($applyPromotionRequest->getSubject(), (array) $action->getConfiguration(), $promotion);
             if ($result) {
                 $applyPromotionRequest->addAppliedAction($action);
@@ -47,7 +47,9 @@ trait ApplyPromotion
 
     protected function applyPromotion(ApplyPromotionRequest $applyPromotionRequest): void
     {
-        $this->actionSessions->createForRequest($applyPromotionRequest);
+        $session = $this->actionSessions->createForRequest($applyPromotionRequest);
+        // The subject caches its sessions, and the checks for promotions already applied read them.
+        $applyPromotionRequest->getSubject()->getPromotionSessions()?->add($session);
 
         $promotion = $applyPromotionRequest->getPromotion();
         $promotion->incrementUsed();

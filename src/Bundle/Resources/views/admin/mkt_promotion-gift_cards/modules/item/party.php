@@ -4,6 +4,7 @@ use Marktic\Promotion\CartPromotions\Models\CartPromotion;
 use Marktic\Promotion\GiftCards\DataObjects\GiftCardParty;
 use Marktic\Promotion\GiftCards\Models\GiftCard;
 use Marktic\Promotion\Utility\PromotionModels;
+use Nip\Utility\EncodedHtmlString;
 use Nip\View\View;
 
 /** @var View $this */
@@ -22,7 +23,7 @@ $party = $item->getConfiguration()->getParty($type);
             <?= translator()->trans('first_name'); ?>:
         </td>
         <td class="value">
-            <?= $party->getFirstName(); ?>
+            <?= EncodedHtmlString::encode($party->getFirstName(), false); ?>
         </td>
     </tr>
     <tr>
@@ -30,7 +31,7 @@ $party = $item->getConfiguration()->getParty($type);
             <?= translator()->trans('last_name'); ?>:
         </td>
         <td class="value">
-            <?= $party->getLastName(); ?>
+            <?= EncodedHtmlString::encode($party->getLastName(), false); ?>
         </td>
     </tr>
     <tr>
@@ -38,7 +39,7 @@ $party = $item->getConfiguration()->getParty($type);
             <?= translator()->trans('email'); ?>:
         </td>
         <td class="value">
-            <?= $party->getEmail(); ?>
+            <?= EncodedHtmlString::encode($party->getEmail(), false); ?>
         </td>
     </tr>
     <tr>
@@ -46,7 +47,7 @@ $party = $item->getConfiguration()->getParty($type);
             <?= translator()->trans('phone'); ?>:
         </td>
         <td class="value">
-            <?= $party->getPhone(); ?>
+            <?= EncodedHtmlString::encode($party->getPhone(), false); ?>
         </td>
     </tr>
     </tbody>

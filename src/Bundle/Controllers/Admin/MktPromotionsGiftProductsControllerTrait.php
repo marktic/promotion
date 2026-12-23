@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Marktic\Promotion\Bundle\Controllers\Admin;
 
+use Marktic\Promotion\Bundle\Controllers\Behaviours\HasPoolRequest;
 use ByTIC\Controllers\Behaviors\Models\HasModelLister;
 use Marktic\Promotion\Bundle\Forms\Admin\GiftProducts\ValueCardForm;
 use Marktic\Promotion\Bundle\Forms\Admin\GiftProducts\CouponCardForm;
@@ -11,7 +12,6 @@ use Marktic\Promotion\GiftProducts\Models\GiftProduct;
 use Marktic\Promotion\GiftProducts\Models\Types\CouponCard;
 use Marktic\Promotion\Utility\PromotionServices;
 use ByTIC\MediaLibraryModule\MediaModule;
-use Nip\Records\Record;
 
 /**
  * @method GiftProduct getModelFromRequest()
@@ -20,6 +20,7 @@ trait MktPromotionsGiftProductsControllerTrait
 {
     use AbstractControllerTrait;
     use HasModelLister;
+    use HasPoolRequest;
 
     public function poolIndex(): void
     {
@@ -57,60 +58,14 @@ trait MktPromotionsGiftProductsControllerTrait
         return $item;
     }
 
-    protected function forwardToPoolIndex()
-    {
-        $this->forward('poolIndex');
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    protected function parseRequest()
-    {
-        $this->parseRequestForPool();
-        parent::parseRequest();
-    }
-
-    protected function parseRequestForPool()
-    {
-        $pool = $this->getRequest()->get('pool');
-        if (!empty($pool)) {
-            $this->checkForeignModelFromRequest($pool, 'pool_id');
-        }
-
-        if ($this->getRequest()->get('id')) {
-            $this->getModelFromRequest();
-        }
-    }
-
     protected function getModelFormClass($model, $action = null): string
     {
-        $type = $this->getRequest()->get('type');
+        $type = $model?->getType() ?: $this->getRequest()->get('type');
 
-        if (CouponCard::NAME == $type) {
+        if (CouponCard::NAME === $type) {
             return CouponCardForm::class;
         }
 
         return ValueCardForm::class;
-    }
-
-    /**
-     * @param GiftProduct $item
-     */
-    protected function checkItemAccess($item)
-    {
-        $pool = $item->getPromotionPool();
-
-        $this->checkPoolAccess($pool);
-    }
-
-    /**
-     * @param Record $pool
-     *
-     * @return void
-     */
-    protected function checkPoolAccess($pool)
-    {
-        $this->checkAndSetForeignModelInRequest($pool);
     }
 }

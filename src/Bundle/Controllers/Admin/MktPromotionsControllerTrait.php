@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Marktic\Promotion\Bundle\Controllers\Admin;
 
+use Marktic\Promotion\PromotionCodes\Exceptions\CodeGenerationException;
+use Marktic\Promotion\Bundle\Controllers\Behaviours\HasPoolRequest;
 use ByTIC\Controllers\Behaviors\Models\HasModelLister;
 use Marktic\Promotion\Bundle\Forms\Admin\Promotions\AutomaticForm;
 use Marktic\Promotion\Bundle\Forms\Admin\Promotions\CouponCodeForm;
@@ -16,7 +18,6 @@ use Marktic\Promotion\Promotions\Actions\Usage\RecalculatePromotionUsage;
 use Marktic\Promotion\Utility\PromotionFactories;
 use Marktic\Promotion\Utility\PromotionModels;
 use Marktic\Promotion\Utility\PromotionServices;
-use Nip\Records\Record;
 
 /**
  * @method CartPromotion getModelFromRequest()
@@ -25,6 +26,7 @@ trait MktPromotionsControllerTrait
 {
     use AbstractControllerTrait;
     use HasModelLister;
+    use HasPoolRequest;
 
     public function poolIndex(): void
     {
@@ -82,16 +84,24 @@ trait MktPromotionsControllerTrait
     public function generateCodes(): void
     {
         $promotion = $this->getModelFromRequest();
+        $request = $this->getRequest();
+        if (!$request->isMethod('POST')) {
+            $this->redirect($promotion->compileURL('view'));
 
-        $count = (int) $this->getRequest()->get('codes_count', 1);
-        $length = (int) $this->getRequest()->get('codes_length', 8);
-        $format = trim((string) $this->getRequest()->get('codes_format', '{code}'));
+            return;
+        }
 
-        $generatedCodes = GeneratePromotionCodes::for($promotion)
-            ->withCount($count)
-            ->withFormat($format)
-            ->withLength($length)
-            ->handle();
+        try {
+            $generatedCodes = GeneratePromotionCodes::for($promotion)
+                ->withCount((int) $request->get('codes_count', 1))
+                ->withFormat(trim((string) $request->get('codes_format', '{code}')))
+                ->withLength((int) $request->get('codes_length', 8))
+                ->handle();
+        } catch (CodeGenerationException $exception) {
+            $this->flashRedirect($exception->getMessage(), $promotion->compileURL('view'), 'error');
+
+            return;
+        }
 
         $this->flashRedirect(
             sprintf('Generated %d promotion codes.', $generatedCodes),
@@ -117,60 +127,14 @@ trait MktPromotionsControllerTrait
         return $item;
     }
 
-    protected function forwardToPoolIndex()
-    {
-        $this->forward('poolIndex');
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    protected function parseRequest()
-    {
-        $this->parseRequestForPool();
-        parent::parseRequest();
-    }
-
-    protected function parseRequestForPool()
-    {
-        $pool = $this->getRequest()->get('pool');
-        if (!empty($pool)) {
-            $this->checkForeignModelFromRequest($pool, 'pool_id');
-        }
-
-        if ($this->getRequest()->get('id')) {
-            $this->getModelFromRequest();
-        }
-    }
-
     protected function getModelFormClass($model, $action = null): string
     {
-        $type = $this->getRequest()->get('type');
+        $type = $model?->getType() ?: $this->getRequest()->get('type');
 
-        if (CouponCode::NAME == $type) {
+        if (CouponCode::NAME === $type) {
             return CouponCodeForm::class;
         }
 
         return AutomaticForm::class;
-    }
-
-    /**
-     * @param CartPromotion $item
-     */
-    protected function checkItemAccess($item)
-    {
-        $pool = $item->getPromotionPool();
-
-        $this->checkPoolAccess($pool);
-    }
-
-    /**
-     * @param Record $pool
-     *
-     * @return void
-     */
-    protected function checkPoolAccess($pool)
-    {
-        $this->checkAndSetForeignModelInRequest($pool);
     }
 }
