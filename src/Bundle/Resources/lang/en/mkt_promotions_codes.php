@@ -16,4 +16,6 @@ return [
     'mkt_promotion_codes.messages.form.code.exists' => 'The code already exists. Please use a unique code.',
     'mkt_promotion_codes.messages.form.usage_limit.bad' => 'The usage limit must be zero or more',
     'mkt_promotion_codes.messages.form.valid_to.to-small' => 'The end date must be after the start date',
+    'mkt_promotion_codes.messages.form.code.bad-characters' => 'The code cannot contain apostrophes, backslashes or question marks',
+    'mkt_promotion_codes.messages.form.code.numeric' => 'The code cannot be a number, such as 20 or 1E5. Add at least one more letter',
 ];

@@ -43,4 +43,6 @@ return [
     'mkt_promotions.messages.form.usage_limit.bad' => 'The usage limit must be zero or more',
     'mkt_promotions.messages.form.valid_to.to-small' => 'The end date must be after the start date',
     'mkt_promotions.messages.form.amount.negative' => 'The amount cannot be negative',
+    'mkt_promotions.messages.form.code.bad-characters' => 'The code cannot contain apostrophes, backslashes or question marks',
+    'mkt_promotions.messages.form.code.numeric' => 'The code cannot be a number, such as 20 or 1E5. Add at least one more letter',
 ];

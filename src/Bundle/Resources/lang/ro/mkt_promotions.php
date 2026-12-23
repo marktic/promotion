@@ -49,4 +49,6 @@ return [
     'mkt_promotions.messages.form.usage_limit.bad' => 'Limita de utilizare trebuie să fie un număr pozitiv',
     'mkt_promotions.messages.form.valid_to.to-small' => 'Data de sfârșit trebuie să fie după data de început',
     'mkt_promotions.messages.form.amount.negative' => 'Valoarea nu poate fi negativă',
+    'mkt_promotions.messages.form.code.bad-characters' => 'Codul nu poate conține apostrof, backslash sau semnul întrebării',
+    'mkt_promotions.messages.form.code.numeric' => 'Codul nu poate fi un număr, precum 20 sau 1E5. Adăugați cel puțin încă o literă',
 ];

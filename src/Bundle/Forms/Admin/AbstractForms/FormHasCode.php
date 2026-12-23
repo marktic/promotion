@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Marktic\Promotion\Bundle\Forms\Admin\AbstractForms;
 
+use Marktic\Promotion\Utility\PromotionCodeFilter;
 use Marktic\Promotion\Utility\PromotionModels;
 use Marktic\Promotion\Promotions\Models\PromotionInterface;
 use Marktic\Promotion\PromotionCodes\Generator\Codes\UniqueCodeGenerator;
@@ -24,10 +25,29 @@ trait FormHasCode
 
         $code = (string) $codeElement->getValue();
         $model = $this->getModel();
+        $error = $code === $model->getOriginal('code') ? null : $this->codeFormatError($code);
+        if (null !== $error) {
+            $codeElement->addError($this->getModelMessage($error));
+
+            return;
+        }
+
         $model->setPropertyValue('code', $code);
         if ($model->exists() || ($model instanceof PromotionInterface && $this->isCodeOfAnotherPromotion($code))) {
             $codeElement->addError($this->getModelMessage('code.exists'));
         }
+    }
+
+    protected function codeFormatError(string $code): ?string
+    {
+        // The form elements encode the special characters.
+        $code = html_entity_decode($code, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+        return match (true) {
+            PromotionCodeFilter::hasForbiddenCharacters($code) => 'code.bad-characters',
+            PromotionCodeFilter::isNumeric($code) => 'code.numeric',
+            default => null,
+        };
     }
 
     protected function isCodeOfAnotherPromotion(string $code): bool
