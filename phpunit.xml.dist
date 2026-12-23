@@ -1,22 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/9.3/phpunit.xsd"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
          colors="true"
          bootstrap="tests/bootstrap.php"
+         cacheDirectory=".phpunit.cache"
          failOnRisky="true"
-         failOnWarning="true"
-         verbose="true">
-  <coverage processUncoveredFiles="true">
+         failOnWarning="true">
+  <testsuites>
+    <testsuite name="Marktic Promotion Test Suite">
+      <directory>./tests/src</directory>
+      <exclude>./tests/src/AbstractTest.php</exclude>
+      <exclude>./tests/src/Base/Models/AbstractRecordTest.php</exclude>
+      <exclude>./tests/src/Base/Models/AbstractRepositoryTest.php</exclude>
+      <exclude>./tests/src/PromotionActions/Commands/AbstractDiscountActionCommandTest.php</exclude>
+      <exclude>./tests/src/PromotionCodes/Validations/AbstractValidationTest.php</exclude>
+    </testsuite>
+  </testsuites>
+  <source>
     <include>
       <directory suffix=".php">./src</directory>
     </include>
-  </coverage>
-  <testsuites>
-    <testsuite name="ByTIC Framework Test Suite">
-      <directory>./tests/src</directory>
-    </testsuite>
-  </testsuites>
-  <!-- Filter for coverage reports. -->
-  <php>
-  </php>
+  </source>
 </phpunit>

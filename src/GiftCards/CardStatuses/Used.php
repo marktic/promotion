@@ -9,5 +9,5 @@ namespace Marktic\Promotion\GiftCards\CardStatuses;
  */
 class Used extends AbstractStatus
 {
-    public const NAME = 'overdue';
+    public const NAME = 'used';
 }

@@ -21,7 +21,7 @@ class ActionCommandsService implements ActionCommandsServiceInterface
     /**
      * @param PromotionActionCommandFactoryInterface $factory
      */
-    public function __construct(PromotionActionCommandFactoryInterface $factory = null)
+    public function __construct(?PromotionActionCommandFactoryInterface $factory = null)
     {
         $this->factory = $factory ?? new PromotionActionCommandFactory();
     }

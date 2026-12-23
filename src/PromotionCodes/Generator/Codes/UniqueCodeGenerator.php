@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Marktic\Promotion\PromotionCodes\Generator\Codes;
 
+use Marktic\Promotion\PromotionCodes\Exceptions\CodeGenerationException;
 use Marktic\Promotion\PromotionCodes\Generator\Instruction\CodeGeneratorInstruction;
 use Marktic\Promotion\PromotionCodes\Generator\Instruction\CodeGeneratorInstructionInterface;
 use Marktic\Promotion\PromotionCodes\Models\PromotionCodesRepositoryInterface;
@@ -11,36 +12,47 @@ use Marktic\Promotion\Utility\PromotionModels;
 
 class UniqueCodeGenerator
 {
-    protected PromotionCodesRepositoryInterface $repository;
-    protected CodeGeneratorInstructionInterface $instruction;
-    protected $count = 0;
-    protected $codes = null;
-    protected $existing = [];
-
     /**
-     * @param PromotionCodesRepositoryInterface $repository
+     * Stop after this many rounds in a row without a single free code.
      */
-    public function __construct(PromotionCodesRepositoryInterface $repository = null)
+    protected const MAX_FAILED_ROUNDS = 10;
+
+    protected const DEFAULT_LENGTH = 8;
+
+    protected PromotionCodesRepositoryInterface $repository;
+
+    protected CodeGeneratorInstructionInterface $instruction;
+
+    public function __construct(?PromotionCodesRepositoryInterface $repository = null)
     {
         $this->repository = $repository ?? PromotionModels::promotionCodes();
+        $this->instruction = CodeGeneratorInstruction::default();
     }
 
-    public static function oneFor(CodeGeneratorInstructionInterface $instruction = null): string
+    /**
+     * @throws CodeGenerationException
+     */
+    public static function oneFor(?CodeGeneratorInstructionInterface $instruction = null): string
     {
-        $codes = static::generate($instruction, 1);
-
-        return current($codes);
+        return static::generate($instruction, 1)[0];
     }
 
-    public static function manyFor(CodeGeneratorInstructionInterface $instruction = null, int $count = 1): array
+    /**
+     * @return string[]
+     *
+     * @throws CodeGenerationException
+     */
+    public static function manyFor(?CodeGeneratorInstructionInterface $instruction = null, int $count = 1): array
     {
         return static::generate($instruction, $count);
     }
 
-    protected static function generate(CodeGeneratorInstructionInterface $instruction = null, int $count = 1)
+    protected static function generate(?CodeGeneratorInstructionInterface $instruction = null, int $count = 1): array
     {
         $self = new self();
-        $self->instruction = $instruction ?? CodeGeneratorInstruction::default();
+        if (null !== $instruction) {
+            $self->setInstruction($instruction);
+        }
 
         return $self->generateCodes($count);
     }
@@ -50,40 +62,84 @@ class UniqueCodeGenerator
         $this->instruction = $instruction;
     }
 
+    /**
+     * @return string[]
+     *
+     * @throws CodeGenerationException when there are not enough free codes of the requested length
+     */
     public function generateCodes(int $count): array
     {
-        $this->codes = [];
-        $remaining = $count;
-        while ($remaining > 0) {
-            $rawCodes = $this->generateRawCodes($remaining + 3);
-            $rawCodes = $this->eliminateExistingCodes($rawCodes);
-            $this->codes = array_merge($this->codes, $rawCodes);
-            $remaining = $count - \count($this->codes);
+        $codes = [];
+        $failedRounds = 0;
+        while (\count($codes) < $count) {
+            $newCodes = array_diff_key(
+                $this->eliminateExistingCodes($this->generateRawCodes($count - \count($codes) + 3)),
+                $codes
+            );
+
+            $failedRounds = [] === $newCodes ? $failedRounds + 1 : 0;
+            if ($failedRounds >= static::MAX_FAILED_ROUNDS) {
+                throw CodeGenerationException::notEnoughCodes($this->codeLength());
+            }
+
+            $codes += $newCodes;
         }
 
-        return array_splice($this->codes, 0, $count);
+        return \array_slice(array_values($codes), 0, $count);
     }
 
-    protected function eliminateExistingCodes($codes): array
+    /**
+     * The database compares the codes without regard to case, so they are indexed in lower case.
+     *
+     * @param string[] $codes
+     *
+     * @return array<string, string>
+     */
+    protected function eliminateExistingCodes(array $codes): array
     {
-        $existingCodes = $this->findExistingCodes($codes);
+        // The ORM saves numeric looking codes ('12345678', '8E878030') as numbers, which changes them.
+        $codes = array_filter($codes, static fn (string $code): bool => !is_numeric($code));
+        if ([] === $codes) {
+            return [];
+        }
 
-        $this->existing = array_merge($this->existing, $existingCodes);
+        $existing = $this->indexByLowerCase($this->findExistingCodes(array_values($codes)));
 
-        return array_diff($codes, $this->existing, $this->codes);
+        return array_diff_key($this->indexByLowerCase($codes), $existing);
     }
 
+    /**
+     * @param string[] $codes
+     *
+     * @return array<string, string>
+     */
+    protected function indexByLowerCase(array $codes): array
+    {
+        $indexed = [];
+        foreach ($codes as $code) {
+            $indexed[mb_strtolower((string) $code)] = (string) $code;
+        }
+
+        return $indexed;
+    }
+
+    /**
+     * @param string[] $codes
+     *
+     * @return string[]
+     */
     protected function findExistingCodes($codes)
     {
-        $existingRecords = $this->repository->findByField('code', $codes);
-
-        return $existingRecords->pluck('code')->toArray();
+        return $this->repository->findByField('code', $codes)->pluck('code')->toArray();
     }
 
-    protected function generateRawCodes(int $count)
+    /**
+     * @return string[]
+     */
+    protected function generateRawCodes(int $count): array
     {
         $codes = [];
-        while (\count($codes) < $count) {
+        for ($i = 0; $i < $count; ++$i) {
             $codes[] = $this->generateUniqueCode();
         }
 
@@ -92,10 +148,16 @@ class UniqueCodeGenerator
 
     protected function generateUniqueCode(): string
     {
-        $hash = bin2hex(random_bytes(20));
+        $length = $this->codeLength();
+        $hash = bin2hex(random_bytes(intdiv($length + 1, 2)));
 
         return $this->instruction->getPrefix()
-            . strtoupper(substr($hash, 0, $this->instruction->getCodeLength()))
+            . strtoupper(substr($hash, 0, $length))
             . $this->instruction->getSuffix();
+    }
+
+    protected function codeLength(): int
+    {
+        return max(1, $this->instruction->getCodeLength() ?? static::DEFAULT_LENGTH);
     }
 }

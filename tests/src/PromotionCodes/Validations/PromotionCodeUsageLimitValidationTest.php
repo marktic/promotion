@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace Marktic\Promotion\Tests\PromotionCodes\Validations;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Marktic\Promotion\PromotionCodes\Models\PromotionCode;
 use Marktic\Promotion\PromotionCodes\Validations\PromotionCodeValidationUsageLimitValidation;
 
 class PromotionCodeUsageLimitValidationTest extends AbstractValidationTest
 {
-    /**
-     * @dataProvider data_is_eligible
-     */
+    #[DataProvider('data_is_eligible')]
     public function testCodeIsEligible($used, $limit, $result): void
     {
         $code = $this->generateCode($used, $limit);
@@ -30,7 +29,7 @@ class PromotionCodeUsageLimitValidationTest extends AbstractValidationTest
         return $code;
     }
 
-    public function data_is_eligible(): array
+    public static function data_is_eligible(): array
     {
         return [
             [null, null, true],

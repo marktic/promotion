@@ -1,5 +1,6 @@
 <?php declare(strict_types=1);
 
+use Marktic\Promotion\Utility\Html;
 use Marktic\Promotion\Bundle\Models\PromotionActions\PromotionAction;
 use Marktic\Promotion\CartPromotions\Models\CartPromotion;
 use Nip\View\View;
@@ -14,11 +15,11 @@ $actions = $item->getPromotionActions();
 <tr>
     <td>
         <a href="<?= $item->getURL(); ?>" title="">
-            <?= $item->getName(); ?>
+            <?= Html::escape($item->getName()); ?>
         </a>
     </td>
     <td><?= $item->getTypeObject()->getLabelHTML(); ?></td>
-    <td><?= $item->getCode(); ?></td>
+    <td><?= Html::escape($item->getCode()); ?></td>
     <td>
         <?= $item->getUsed(); ?> /
         <?= $item->getUsageLimit(); ?>

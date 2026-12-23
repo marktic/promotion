@@ -1,5 +1,6 @@
 <?php declare(strict_types=1);
 
+use Marktic\Promotion\Utility\Html;
 use Marktic\Promotion\Bundle\Models\PromotionActions\PromotionAction;
 use Marktic\Promotion\CartPromotions\Models\CartPromotion;
 use Marktic\Promotion\GiftCards\Models\GiftCard;
@@ -18,7 +19,7 @@ $configuration = $item->getConfiguration();
         </a>
     </td>
     <td>
-        <?= $item->getGiftProduct()->getName(); ?>
+        <?= Html::escape($item->getGiftProduct()->getName()); ?>
     </td>
     <td><?= $configuration->getSender()->toHTML(); ?></td>
     <td><?= $configuration->getRecipient()->toHTML(); ?></td>

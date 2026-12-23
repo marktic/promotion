@@ -68,7 +68,7 @@ class GeneratePromotionCodes
             $code->setUsed(0);
             $code->setValidFrom($this->promotion->getValidFrom());
             $code->setValidTo($this->promotion->getValidTo());
-            $code->save();
+            $code->insert();
         }
 
         return count($codes);

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Marktic\Promotion\GiftCards\Models;
 
+use Nip\Records\AbstractModels\Record;
+use Marktic\Promotion\Base\Queries\ExactStringCondition;
 use ByTIC\Models\SmartProperties\RecordsTraits\HasStatus\RecordsTrait as HasStatusRecordsTrait;
 use Marktic\Promotion\Base\Models\Behaviours\HasPool\RepositoryHasPool;
 use Marktic\Promotion\Base\Models\Behaviours\Timestampable\TimestampableManagerTrait;
@@ -50,6 +52,11 @@ trait GiftCardsTrait
     public function generateMorphName(): string
     {
         return GiftCards::CONTROLLER;
+    }
+
+    public function findOneByUuid(string $uuid): ?Record
+    {
+        return $this->findOneByParams(['where' => [new ExactStringCondition('uuid', $uuid)]]) ?: null;
     }
 
     public function getUrlPK()

@@ -20,7 +20,7 @@ trait PromotionCodeTrait
     use RecordHasValidity;
     use TimestampableTrait;
 
-    public function __construct(array $data = null)
+    public function __construct(?array $data = null)
     {
         parent::__construct($data);
         $this->registerValidityCast();

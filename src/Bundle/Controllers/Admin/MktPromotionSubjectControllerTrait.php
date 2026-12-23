@@ -27,6 +27,8 @@ trait MktPromotionSubjectControllerTrait
         $formDiscount = RedeemPromotionCodeForm::for($subject);
         if (false === $formDiscount->execute()) {
             $this->flashRedirect($formDiscount->getMessages(), $redirectUrl, 'error');
+
+            return;
         }
 
         $this->flashRedirect(

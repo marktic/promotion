@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Marktic\Promotion\CartPromotions\Observers;
 
+use Marktic\Promotion\GiftProducts\Actions\Promotion\CreatePromotionForGiftProduct;
 use Marktic\Promotion\CartPromotions\Models\CartPromotion;
 use Marktic\Promotion\CartPromotions\Models\Types\CouponCode;
 use Marktic\Promotion\PromotionCodes\Models\PromotionCode;
@@ -36,7 +37,8 @@ class UpdatePromotionCodes
             return;
         }
 
-        if (empty($this->cartPromotion->getCode())) {
+        $code = $this->cartPromotion->getCode();
+        if (empty($code) || CreatePromotionForGiftProduct::isInternalCode($code)) {
             return;
         }
 
@@ -57,28 +59,41 @@ class UpdatePromotionCodes
 
     protected function createFromPromotion(array|\Nip\Records\Collections\Collection $codes): void
     {
+        if ($this->isCodeOfAnotherPromotion()) {
+            return;
+        }
+
         $code = PromotionModels::promotionCodes()->getNew();
         $code->populateFromPromotion($this->cartPromotion);
         $this->copyDataFromPromotion($code);
-        $code->save();
+        $code->insert();
+
         $codes->add($code);
     }
 
     /**
      * @param PromotionCode $code
-     *
-     * @return void
      */
-    protected function updateFromPromotion($code)
+    protected function updateFromPromotion($code): void
     {
-        $doUpdate = false;
-        if ($this->cartPromotion->getOriginal('code') == $code->getPropertyRaw('code')) {
-            $doUpdate = true;
+        // The code was edited on its own, so it no longer follows the promotion.
+        if ($this->cartPromotion->getOriginal('code') != $code->getPropertyRaw('code')) {
+            return;
         }
+
+        if ($this->isCodeOfAnotherPromotion()) {
+            return;
+        }
+
         $this->copyDataFromPromotion($code);
-        if ($doUpdate) {
-            $code->save();
-        }
+        $code->save();
+    }
+
+    protected function isCodeOfAnotherPromotion(): bool
+    {
+        $existing = PromotionModels::promotionCodes()->findOneByCode($this->cartPromotion->getCode());
+
+        return null !== $existing && $existing->getPromotionId() !== $this->cartPromotion->getId();
     }
 
     protected function copyDataFromPromotion(PromotionCode $code): void

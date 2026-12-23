@@ -21,6 +21,19 @@ class CartPromotionTest extends AbstractRecordTest
         $this->assertEquals('automatic', $record->getType());
     }
 
+    public function testDescriptionIsOptional(): void
+    {
+        self::assertNull((new CartPromotion())->getDescription());
+    }
+
+    public function testUsedIsNeverNegative(): void
+    {
+        $record = new CartPromotion();
+        $record->decrementUsed();
+
+        self::assertSame(0, $record->getUsed());
+    }
+
     protected function getRecordClass(): string
     {
         return CartPromotion::class;

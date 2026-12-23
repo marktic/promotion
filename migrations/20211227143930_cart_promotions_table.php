@@ -24,7 +24,7 @@ final class CartPromotionsTable extends AbstractMigration
         if ($exists) {
             return;
         }
-        $table = $this->table($table_name);
+        $table = $this->table($table_name, ['signed' => false]);
         $table
             ->addColumn('pool_id', 'integer', ['null' => true])
             ->addColumn('pool', 'string', ['null' => true])

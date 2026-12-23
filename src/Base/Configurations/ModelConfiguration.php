@@ -14,7 +14,8 @@ class ModelConfiguration extends Metadata
 {
     public function getWithCurrency($name, $currency = null, $default = null)
     {
-        $default = $this->get($name, $default);
+        // Values without a currency used to be saved under an empty currency code.
+        $default = $this->get($name, $this->get($name . '_c.', $default));
 
         return $this->get($this->encodeCurrencyKey($name, $currency), $default);
     }
@@ -40,6 +41,6 @@ class ModelConfiguration extends Metadata
 
     protected function encodeCurrencyKey(string $name, $currency): string
     {
-        return $name . '_c.' . $currency;
+        return $currency ? $name . '_c.' . $currency : $name;
     }
 }

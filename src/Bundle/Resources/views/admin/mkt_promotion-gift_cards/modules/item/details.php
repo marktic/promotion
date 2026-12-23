@@ -1,5 +1,6 @@
 <?php declare(strict_types=1);
 
+use Marktic\Promotion\Utility\Html;
 use Marktic\Promotion\CartPromotions\Models\CartPromotion;
 use Marktic\Promotion\GiftCards\Models\GiftCard;
 use Marktic\Promotion\Utility\PromotionModels;
@@ -18,7 +19,7 @@ $item = $this->get('item');
             <?= translator()->trans('name'); ?>:
         </td>
         <td class="value">
-            <?= $item->getName(); ?>
+            <?= Html::escape($item->getName()); ?>
         </td>
     </tr>
     <tr>

@@ -29,11 +29,25 @@ trait FormHasUsage
 
     protected function validateUsageLimit(): void
     {
-        if (!$this->getUsageLimitElement()->isError()) {
-            if (!is_numeric($this->getUsageLimitElement()->getValue())) {
-                $this->getUsageLimitElement()->adderror($this->getModelMessage('usage_limit.bad'));
-            }
+        $element = $this->getUsageLimitElement();
+        if ($element->isError()) {
+            return;
         }
+
+        $value = $element->getValue();
+        if (!is_numeric($value) || $value < 0) {
+            $element->addError($this->getModelMessage('usage_limit.bad'));
+        }
+    }
+
+    /**
+     * The number of uses is only displayed, so a value sent by the browser must not reach the model.
+     */
+    protected function saveToModelWithoutUses(callable $save): void
+    {
+        $used = $this->getModel()->getUsed();
+        $save();
+        $this->getModel()->setUsed($used);
     }
 
     protected function getUsedElement(): ?AbstractElement

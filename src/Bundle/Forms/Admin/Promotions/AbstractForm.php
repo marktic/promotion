@@ -46,9 +46,36 @@ abstract class AbstractForm extends FormModel
     /**
      * @return void
      */
+    protected function getDataFromModel()
+    {
+        parent::getDataFromModel();
+        $this->selectExclusive($this->getModel()->isExclusive() ? 'yes' : 'no');
+    }
+
+    /**
+     * A radio group never deselects an option by itself, so two of them could end up selected.
+     */
+    protected function selectExclusive(?string $value): void
+    {
+        $element = $this->getElement('exclusive');
+        foreach ($element->getElements() as $option) {
+            $option->setChecked(false);
+        }
+        $element->setValue($value);
+    }
+
+    protected function saveToModelExclusive(): void
+    {
+        $this->getModel()->setExclusive('yes' === $this->getElement('exclusive')->getValue());
+    }
+
+    /**
+     * @return void
+     */
     public function saveToModel()
     {
-        parent::saveToModel();
+        $this->saveToModelWithoutUses(fn () => parent::saveToModel());
+        $this->saveToModelExclusive();
         $this->saveToModelDates();
         $this->saveToModelCode();
     }
@@ -58,6 +85,7 @@ abstract class AbstractForm extends FormModel
      */
     public function processValidation()
     {
+        $this->selectExclusive($this->getElement('exclusive')->getValue());
         parent::processValidation();
 
         $this->validateCode();

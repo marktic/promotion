@@ -43,6 +43,6 @@ trait RecordHasUsage
 
     public function decrementUsed(): void
     {
-        --$this->used;
+        $this->used = max(0, (int) $this->used - 1);
     }
 }

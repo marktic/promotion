@@ -24,11 +24,11 @@ final class PromotionSessionsTable extends AbstractMigration
         if ($exists) {
             return;
         }
-        $table = $this->table($table_name);
+        $table = $this->table($table_name, ['signed' => false]);
         $table
-            ->addColumn('promotion_id', 'integer')
-            ->addColumn('pool_id', 'integer', ['null' => true])
-            ->addColumn('pool', 'string', ['null' => true])
+            ->addColumn('promotion_id', 'integer', ['signed' => false])
+            ->addColumn('subject_id', 'integer', ['null' => true])
+            ->addColumn('subject', 'string', ['null' => true])
             ->addColumn('configuration', 'json', ['null' => true])
             ->addColumn('updated_at', 'timestamp', [
                 'default' => 'CURRENT_TIMESTAMP',

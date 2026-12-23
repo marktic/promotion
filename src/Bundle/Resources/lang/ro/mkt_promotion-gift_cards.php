@@ -22,4 +22,6 @@ return [
     'mkt_promotion-gift_cards.messages.promotion_code.dnx' => 'Codul de promovare nu a fost creat',
     'mkt_promotion-gift_cards.messages.promotion_code.generated' => 'Codul de promovare a fost generat',
     'mkt_promotion-gift_cards.messages.edit' => 'Gift Card saved',
+    'mkt_promotion-gift_cards.messages.promotion_code.already_generated' => 'Cardul cadou are deja un cod de promovare',
+    'mkt_promotion-gift_cards.messages.promotion_code.status_invalid' => 'Nu se poate crea un cod de promovare pentru un card cadou cu statusul #{status}',
 ];

@@ -1,5 +1,6 @@
 <?php declare(strict_types=1);
 
+use Marktic\Promotion\Utility\Html;
 use Marktic\Promotion\CartPromotions\Models\CartPromotion;
 use Marktic\Promotion\GiftCards\DataObjects\GiftCardParty;
 use Marktic\Promotion\GiftCards\Models\GiftCard;
@@ -22,7 +23,7 @@ $party = $item->getConfiguration()->getParty($type);
             <?= translator()->trans('first_name'); ?>:
         </td>
         <td class="value">
-            <?= $party->getFirstName(); ?>
+            <?= Html::escape($party->getFirstName()); ?>
         </td>
     </tr>
     <tr>
@@ -30,7 +31,7 @@ $party = $item->getConfiguration()->getParty($type);
             <?= translator()->trans('last_name'); ?>:
         </td>
         <td class="value">
-            <?= $party->getLastName(); ?>
+            <?= Html::escape($party->getLastName()); ?>
         </td>
     </tr>
     <tr>
@@ -38,7 +39,7 @@ $party = $item->getConfiguration()->getParty($type);
             <?= translator()->trans('email'); ?>:
         </td>
         <td class="value">
-            <?= $party->getEmail(); ?>
+            <?= Html::escape($party->getEmail()); ?>
         </td>
     </tr>
     <tr>
@@ -46,7 +47,7 @@ $party = $item->getConfiguration()->getParty($type);
             <?= translator()->trans('phone'); ?>:
         </td>
         <td class="value">
-            <?= $party->getPhone(); ?>
+            <?= Html::escape($party->getPhone()); ?>
         </td>
     </tr>
     </tbody>

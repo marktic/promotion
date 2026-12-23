@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Marktic\Promotion\PromotionCodes\Actions;
 
+use Marktic\Promotion\GiftProducts\Actions\Promotion\CreatePromotionForGiftProduct;
 use Marktic\Promotion\PromotionCodes\Exceptions\InvalidPromotionalCode;
 use Marktic\Promotion\PromotionCodes\Models\PromotionCode;
 use Marktic\Promotion\PromotionCodes\Models\PromotionCodeInterface;
@@ -51,12 +52,14 @@ class FindAndValidatePromotionCode
     /**
      * @throws InvalidPromotionalCode
      */
-    protected function findPromotionCode(string $promotionCode): PromotionCode|Record
+    protected function findPromotionCode(string $code): PromotionCode|Record
     {
-        $promotionCode = $this->promotionCodeRepository->findOneByCode($promotionCode);
+        $promotionCode = $this->promotionCodeRepository->findOneByCode($code);
 
-        if (!\is_object($promotionCode)) {
-            throw new InvalidPromotionalCode((string) TranslatableMessage::create('mkt_promotion_codes.messages.form.register.dnx'));
+        if (!\is_object($promotionCode) || CreatePromotionForGiftProduct::isInternalCode($promotionCode->getCode())) {
+            throw new InvalidPromotionalCode(
+                (string) TranslatableMessage::create('mkt_promotion_codes.messages.form.register.dnx')
+            );
         }
 
         return $promotionCode;

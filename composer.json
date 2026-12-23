@@ -12,6 +12,7 @@
   ],
   "homepage": "https://github.com/marktic/promotion",
   "require": {
+    "php": ">=8.2",
     "ext-json": "*",
     "bytic/package-base": "^1.0||^2.0",
     "bytic/admin-base": "^1.0||^2.0",
@@ -33,7 +34,7 @@
     "marktic/pricing": "dev-main"
   },
   "require-dev": {
-    "bytic/phpqatools": "^1.0"
+    "bytic/phpqatools": "^1.0.21"
   },
   "minimum-stability": "dev",
   "prefer-stable": true,
@@ -56,5 +57,11 @@
       "dealerdirect/phpcodesniffer-composer-installer": true,
       "bytic/phpqatools": true
     }
+  },
+  "scripts": {
+    "test": "phpunit",
+    "analyse": "phpstan analyse --no-progress",
+    "cs:check": "php-cs-fixer fix --dry-run --diff",
+    "cs:fix": "php-cs-fixer fix"
   }
 }

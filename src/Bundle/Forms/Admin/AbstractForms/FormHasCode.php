@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Marktic\Promotion\Bundle\Forms\Admin\AbstractForms;
 
+use Marktic\Promotion\Utility\PromotionModels;
+use Marktic\Promotion\Promotions\Models\PromotionInterface;
 use Marktic\Promotion\PromotionCodes\Generator\Codes\UniqueCodeGenerator;
 
 trait FormHasCode
@@ -20,12 +22,19 @@ trait FormHasCode
             return;
         }
 
-        $value = $codeElement->getValue();
-
-        $this->getModel()->setPropertyValue('code', $value);
-        if ($this->getModel()->exists()) {
+        $code = (string) $codeElement->getValue();
+        $model = $this->getModel();
+        $model->setPropertyValue('code', $code);
+        if ($model->exists() || ($model instanceof PromotionInterface && $this->isCodeOfAnotherPromotion($code))) {
             $codeElement->addError($this->getModelMessage('code.exists'));
         }
+    }
+
+    protected function isCodeOfAnotherPromotion(string $code): bool
+    {
+        $existing = PromotionModels::promotionCodes()->findOneByCode($code);
+
+        return null !== $existing && $existing->getPromotionId() !== $this->getModel()->getId();
     }
 
     public function saveToModelCode(): void

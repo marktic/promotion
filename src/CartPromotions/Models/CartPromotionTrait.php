@@ -43,13 +43,13 @@ trait CartPromotionTrait
 
     protected ?string $name = null;
 
-    protected string $description;
+    protected ?string $description = null;
 
     protected ?int $priority = null;
 
     protected bool $exclusive = false;
 
-    public function __construct(array $data = null)
+    public function __construct(?array $data = null)
     {
         parent::__construct($data);
         $this->registerValidityCast();

@@ -1,12 +1,15 @@
 <?php
 
+use Marktic\Promotion\Utility\Html;
 use Marktic\Promotion\Utility\PromotionModels;
+use Nip\View\View;
 
+/** @var View $this */
 /** @var \Marktic\Promotion\PromotionCodes\Models\PromotionCode $promotion_code */
 $promotion_code = $this->get('promotion_code');
 ?>
 <?php if (!$promotion_code) { ?>
-    <?= $this->Messages()->info(PromotionModels::giftProducts()->getMessage('promotion_code.dnx')) ?>
+    <?= $this->Messages()->info(PromotionModels::giftCards()->getMessage('promotion_code.dnx')) ?>
     <?php return; ?>
 <?php } ?>
 <?php
@@ -20,7 +23,7 @@ $promotion = $promotion_code->getPromotion();
         </td>
         <td class="">
             <a href="<?= $promotion->getURL(); ?>" >
-                <?= $promotion->getName() ?>
+                <?= Html::escape($promotion->getName()); ?>
             </a>
         </td>
     </tr>
@@ -30,7 +33,7 @@ $promotion = $promotion_code->getPromotion();
         </td>
         <td>
             <a href="<?= $promotion_code->getURL(); ?>" >
-                <?= $promotion_code->getPromotion()->getCode() ?>
+                <?= Html::escape($promotion_code->getCode()); ?>
             </a>
         </td>
     </tr>

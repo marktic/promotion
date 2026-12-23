@@ -32,8 +32,8 @@ trait PromotionSessionsTrait
     public function queryWhereSubject(PromotionSubjectInterface $subject): array
     {
         return [
-            'subject_id = ?' => $subject->getId(),
-            'subject_type = ?' => $subject->getManager()->getMorphName(),
+            ['subject_id = ?', $subject->getId()],
+            ['subject = ?', $subject->getManager()->getMorphName()],
         ];
     }
 

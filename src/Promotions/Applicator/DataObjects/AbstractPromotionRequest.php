@@ -8,6 +8,9 @@ use Marktic\Promotion\PromotionCodes\Models\PromotionCodeInterface;
 use Marktic\Promotion\Promotions\Models\PromotionInterface;
 use Marktic\Promotion\PromotionSubjects\Models\PromotionSubjectInterface;
 
+/**
+ * @phpstan-consistent-constructor
+ */
 class AbstractPromotionRequest
 {
     protected PromotionSubjectInterface $subject;

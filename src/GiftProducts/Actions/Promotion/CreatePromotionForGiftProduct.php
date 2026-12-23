@@ -34,6 +34,15 @@ class CreatePromotionForGiftProduct extends Action
         return $promotion;
     }
 
+    /**
+     * The code of a gift product promotion only identifies that promotion. Anyone can compute it from the
+     * product id, so it must never be redeemable.
+     */
+    public static function isInternalCode(?string $code): bool
+    {
+        return 1 === preg_match('/^' . self::CODE_PREFIX . '[0-9a-f]{32}$/iD', trim((string) $code));
+    }
+
     protected function findPromotion()
     {
         $promotionRepository = PromotionModels::promotions();
@@ -78,9 +87,7 @@ class CreatePromotionForGiftProduct extends Action
 
     protected function generateCodeForProduct()
     {
-        $code = 'gift-';
-        $code .= md5((string)$this->getSubject()->id);
-        return $code;
+        return self::CODE_PREFIX . md5((string) $this->getSubject()->id);
     }
 
     protected function createNewPromotionAction(CartPromotion $promotion)

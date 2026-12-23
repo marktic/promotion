@@ -1,5 +1,6 @@
 <?php declare(strict_types=1);
 
+use Marktic\Promotion\Utility\Html;
 use ByTIC\Icons\Icons;
 use Marktic\Promotion\Utility\PromotionModels;
 use Nip\View\View;
@@ -23,7 +24,7 @@ $type ??= 'view';
         <tr>
             <td>
                 <div class="bg-light fw-bold px-2 font-monospace">
-                    <?= $item->code; ?>
+                    <?= Html::escape($item->code); ?>
                 </div>
             </td>
             <td>

@@ -46,4 +46,7 @@ return [
 
     'mkt_promotions.messages.entry-remove.dnx' => 'Eroare stergere discount. Cod de discount invalid',
     'mkt_promotions.messages.entry-remove.success' => 'Discount sters cu succes',
+    'mkt_promotions.messages.form.usage_limit.bad' => 'Limita de utilizare trebuie să fie un număr pozitiv',
+    'mkt_promotions.messages.form.valid_to.to-small' => 'Data de sfârșit trebuie să fie după data de început',
+    'mkt_promotions.messages.form.amount.negative' => 'Valoarea nu poate fi negativă',
 ];

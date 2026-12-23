@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Marktic\Promotion\PromotionSubjects\Actions\PromotionCodes;
 
+use Nip\I18n\TranslatableMessage;
 use Marktic\Promotion\CartPromotions\Actions\RunPromotionValidations;
 use Marktic\Promotion\PromotionCodes\Actions\FindAndValidatePromotionCode;
 use Marktic\Promotion\PromotionCodes\Exceptions\InvalidPromotionalCode;
@@ -36,6 +37,11 @@ class RedeemPromotionCode
     {
         $promotionCode = $this->validatePromotionCode($promotionSubject, $code);
         $promotion = $promotionCode->getPromotion();
+        if (null === $promotion) {
+            throw new InvalidPromotionalCode(
+                (string) TranslatableMessage::create('mkt_promotion_codes.messages.form.register.dnx')
+            );
+        }
 
         $request = ApplyPromotionRequest::create();
         $request->setSubject($promotionSubject);

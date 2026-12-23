@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace Marktic\Promotion\PromotionRules\Conditions;
 
-use Marktic\Promotion\Base\Configurations\ModelConfiguration;
 use Marktic\Promotion\Base\Validations\ValidationResult;
 use Marktic\Promotion\PromotionSubjects\Models\CountablePromotionSubjectInterface;
 use Marktic\Promotion\PromotionSubjects\Models\PromotionSubjectInterface;
 
 class ItemQuantityRuleCondition implements RuleConditionInterface
 {
+    use DescribesConfiguration;
+
     public const NAME = 'item_quantity';
 
     public const CONF_MIN_ITEMS = 'min_items';
@@ -35,26 +36,6 @@ class ItemQuantityRuleCondition implements RuleConditionInterface
         }
 
         return ValidationResult::valid();
-    }
-
-    public function describeConfiguration(ModelConfiguration $configuration): string
-    {
-        $array = $configuration->toArray();
-        array_walk(
-            $array,
-            function (&$value, $key) {
-                $value = sprintf(
-                    '<span class="badge bg-secondary">
-                            <strong class="text-uppercase">%s</strong>:
-                            %s
-                        </span>',
-                    $key,
-                    print_r($value, true)
-                );
-            }
-        );
-
-        return implode(' | ', $array);
     }
 
     public function basicConfiguration(): array

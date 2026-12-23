@@ -6,7 +6,6 @@ namespace Marktic\Promotion\Promotions\Applicator\Behaviours;
 
 use Marktic\Promotion\Promotions\Applicator\DataObjects\RevertPromotionRequest;
 use Marktic\Promotion\Promotions\Models\PromotionInterface;
-use Marktic\Promotion\PromotionSessions\Models\PromotionSession;
 use Marktic\Promotion\PromotionSubjects\Models\PromotionSubjectInterface;
 
 trait RevertPromotion
@@ -32,28 +31,39 @@ trait RevertPromotion
 
         foreach ($promotion->getPromotionActions() as $action) {
             $this
-                ->getActionCommandfor($action)
+                ->getActionCommandFor($action)
                 ->revert($applyPromotionRequest->getSubject(), (array) $action->getConfiguration(), $promotion);
         }
     }
 
     protected function revertPromotion(RevertPromotionRequest $applyPromotionRequest): void
     {
-        $this->revertPromotionSessions($applyPromotionRequest);
+        if (0 === $this->revertPromotionSessions($applyPromotionRequest)) {
+            return;
+        }
+
         $this->revertPromotionCount($applyPromotionRequest);
         $this->revertPromotionCode($applyPromotionRequest);
     }
 
-    protected function revertPromotionSessions(RevertPromotionRequest $applyPromotionRequest): void
+    /**
+     * @return int the number of removed sessions
+     */
+    protected function revertPromotionSessions(RevertPromotionRequest $applyPromotionRequest): int
     {
-        $subject = $applyPromotionRequest->getSubject();
-        $promotionSessions = $subject->getPromotionSessions();
-        foreach ($promotionSessions as $promotionSession) {
-            if ($promotionSession->promotion_id === $applyPromotionRequest->getPromotion()->id) {
-                $promotionSessions->remove($promotionSession);
+        $promotionId = $applyPromotionRequest->getPromotion()->getId();
+        $promotionSessions = $applyPromotionRequest->getSubject()->getPromotionSessions();
+
+        $removed = 0;
+        foreach ($promotionSessions->all() as $key => $promotionSession) {
+            if ($promotionSession->getPromotionId() === $promotionId) {
+                $promotionSessions->offsetUnset($key);
                 $promotionSession->delete();
+                ++$removed;
             }
         }
+
+        return $removed;
     }
 
     protected function revertPromotionCount(RevertPromotionRequest $applyPromotionRequest): void

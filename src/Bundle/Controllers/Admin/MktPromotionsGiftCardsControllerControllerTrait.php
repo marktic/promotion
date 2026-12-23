@@ -4,21 +4,24 @@ declare(strict_types=1);
 
 namespace Marktic\Promotion\Bundle\Controllers\Admin;
 
+use Marktic\Promotion\GiftCards\Models\GiftCard;
+use Marktic\Promotion\Bundle\Controllers\Behaviours\FindsGiftCardByUuid;
+use Marktic\Promotion\Bundle\Controllers\Behaviours\HasPoolRequest;
 use ByTIC\Controllers\Behaviors\Models\HasModelLister;
 use Marktic\Promotion\Bundle\Forms\Admin\GiftCards\DetailsForm;
 use Marktic\Promotion\GiftCards\Actions\GeneratePromotionForGiftCard;
 use Marktic\Promotion\GiftCards\Exceptions\PromotionCode\PromotionCodeGenerationException;
-use Marktic\Promotion\GiftProducts\Models\GiftProduct;
 use Marktic\Promotion\Utility\PromotionServices;
-use Nip\Records\Record;
 
 /**
- * @method GiftProduct getModelFromRequest()
+ * @method GiftCard getModelFromRequest()
  */
 trait MktPromotionsGiftCardsControllerControllerTrait
 {
     use AbstractControllerTrait;
     use HasModelLister;
+    use FindsGiftCardByUuid;
+    use HasPoolRequest;
 
     public function poolIndex(): void
     {
@@ -64,7 +67,7 @@ trait MktPromotionsGiftCardsControllerControllerTrait
 
     public function addNewModel(): \Nip\Records\AbstractModels\Record
     {
-        /** @var GiftProduct $item */
+        /** @var GiftCard $item */
         $item = parent::addNewModel();
 
         $item->setPool($this->getRequest()->get('pool'));
@@ -73,66 +76,8 @@ trait MktPromotionsGiftCardsControllerControllerTrait
         return $item;
     }
 
-    protected function forwardToPoolIndex()
-    {
-        $this->forward('poolIndex');
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    protected function parseRequest()
-    {
-        $this->parseRequestForPool();
-        parent::parseRequest();
-    }
-
-    protected function parseRequestForPool()
-    {
-        $pool = $this->getRequest()->get('pool');
-        if (!empty($pool)) {
-            $this->checkForeignModelFromRequest($pool, 'pool_id');
-        }
-
-        if ($this->getRequest()->get('id')) {
-            $this->getModelFromRequest();
-        }
-    }
-
     protected function getModelFormClass($model, $action = null): string
     {
         return DetailsForm::class;
-    }
-
-    /**
-     * @param GiftProduct $item
-     */
-    protected function checkItemAccess($item)
-    {
-        $pool = $item->getPromotionPool();
-
-        $this->checkPoolAccess($pool);
-    }
-
-    /**
-     * @param Record $pool
-     *
-     * @return void
-     */
-    protected function checkPoolAccess($pool)
-    {
-        $this->checkAndSetForeignModelInRequest($pool);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    protected function getUrlModelKey($key = false)
-    {
-        if (false === $key) {
-            return ['uuid', 'uuid'];
-        }
-
-        return parent::getUrlModelKey();
     }
 }

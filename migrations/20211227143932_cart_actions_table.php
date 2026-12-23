@@ -24,9 +24,9 @@ final class CartActionsTable extends AbstractMigration
         if ($exists) {
             return;
         }
-        $table = $this->table($table_name);
+        $table = $this->table($table_name, ['signed' => false]);
         $table
-            ->addColumn('promotion_id', 'integer')
+            ->addColumn('promotion_id', 'integer', ['signed' => false])
             ->addColumn('type', 'string', ['null' => false])
             ->addColumn('configuration', 'json', ['null' => true])
             ->addColumn('updated_at', 'timestamp', [

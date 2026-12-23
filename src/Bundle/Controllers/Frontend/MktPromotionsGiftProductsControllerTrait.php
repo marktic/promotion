@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Marktic\Promotion\Bundle\Controllers\Frontend;
 
+use Marktic\Promotion\Bundle\Controllers\Behaviours\HasPoolRequest;
 use ByTIC\Controllers\Behaviors\Models\HasModelLister;
 use Marktic\Promotion\Bundle\Forms\Frontend\GiftCards\BuyForm;
 use Marktic\Promotion\GiftCards\Actions\GenerateForProduct;
@@ -11,7 +12,6 @@ use Marktic\Promotion\GiftCards\Models\GiftCard;
 use Marktic\Promotion\GiftProducts\Actions\PriceCalculatorGiftProduct;
 use Marktic\Promotion\GiftProducts\Models\GiftProduct;
 use Nip\Container\Utility\Container;
-use Nip\Records\Record;
 
 /**
  * @method GiftProduct getModelFromRequest()
@@ -20,6 +20,7 @@ trait MktPromotionsGiftProductsControllerTrait
 {
     use AbstractControllerTrait;
     use HasModelLister;
+    use HasPoolRequest;
 
     public function poolIndex(): void
     {
@@ -47,52 +48,6 @@ trait MktPromotionsGiftProductsControllerTrait
             'form' => $form,
             'priceCalculator' => $this->getPriceCalculator(),
         ]);
-    }
-
-    protected function forwardToPoolIndex()
-    {
-        $this->forward('poolIndex');
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    protected function parseRequest()
-    {
-        $this->parseRequestForPool();
-        parent::parseRequest();
-    }
-
-    protected function parseRequestForPool()
-    {
-        $pool = $this->getRequest()->get('pool');
-        if (!empty($pool)) {
-            $this->checkForeignModelFromRequest($pool, 'pool_id');
-        }
-
-        if ($this->getRequest()->get('id')) {
-            $this->getModelFromRequest();
-        }
-    }
-
-    /**
-     * @param GiftProduct $item
-     */
-    protected function checkItemAccess($item)
-    {
-        $pool = $item->getPromotionPool();
-
-        $this->checkPoolAccess($pool);
-    }
-
-    /**
-     * @param Record $pool
-     *
-     * @return void
-     */
-    protected function checkPoolAccess($pool)
-    {
-        $this->checkAndSetForeignModelInRequest($pool);
     }
 
     protected function getPriceCalculator()
