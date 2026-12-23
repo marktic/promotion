@@ -24,9 +24,9 @@ final class CartCodesTable extends AbstractMigration
         if ($exists) {
             return;
         }
-        $table = $this->table($table_name, ['signed' => false]);
+        $table = $this->table($table_name);
         $table
-            ->addColumn('promotion_id', 'integer', ['signed' => false])
+            ->addColumn('promotion_id', 'integer')
             ->addColumn('code', 'string', ['limit' => 255, 'null' => false])
             ->addColumn('usage_limit', 'integer', ['null' => true])
             ->addColumn('used', 'integer', [])

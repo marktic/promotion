@@ -24,12 +24,12 @@ final class MktPromotionGiftCardsTable extends AbstractMigration
         if ($exists) {
             return;
         }
-        $table = $this->table($table_name, ['signed' => false]);
+        $table = $this->table($table_name);
         $table
             ->addColumn('pool_id', 'integer', ['null' => true])
             ->addColumn('pool', 'string', ['null' => true])
-            ->addColumn('promotion_id', 'integer', $this->foreignKeyOptions('mkt_promotions'))
-            ->addColumn('code_id', 'integer', $this->foreignKeyOptions('mkt_promotions_codes'))
+            ->addColumn('promotion_id', 'integer')
+            ->addColumn('code_id', 'integer')
             ->addColumn('configuration', 'json', ['null' => true])
             ->addColumn('updated_at', 'timestamp', [
                 'default' => 'CURRENT_TIMESTAMP',
@@ -69,21 +69,5 @@ final class MktPromotionGiftCardsTable extends AbstractMigration
                 ]
             )
             ->save();
-    }
-
-    /**
-     * A foreign key must have the same signedness as the key it points to, and that depends on the
-     * phinx version which created the older tables.
-     * Both keys are nullable: a gift card gets its promotion and its code only after it is issued.
-     */
-    private function foreignKeyOptions(string $referencedTable): array
-    {
-        foreach ($this->table($referencedTable)->getColumns() as $column) {
-            if ('id' === $column->getName()) {
-                return ['signed' => $column->getSigned(), 'null' => true];
-            }
-        }
-
-        return ['signed' => false, 'null' => true];
     }
 }
