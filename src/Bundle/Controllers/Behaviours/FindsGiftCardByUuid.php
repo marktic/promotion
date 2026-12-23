@@ -17,15 +17,4 @@ trait FindsGiftCardByUuid
 
         return parent::getUrlModelKey($key);
     }
-
-    protected function findItemFromRequest($request = false, $key = false)
-    {
-        if (false !== $key) {
-            return parent::findItemFromRequest($request, $key);
-        }
-
-        return $this->getModelManager()->findOneByUuid(
-            (string) $this->getItemValueFromRequest($request, 'uuid')
-        );
-    }
 }

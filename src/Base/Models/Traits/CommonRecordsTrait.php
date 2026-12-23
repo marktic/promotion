@@ -13,7 +13,6 @@ use Nip\Records\Filters\Records\HasFiltersRecordsTrait;
  */
 trait CommonRecordsTrait
 {
-    use HasEscapedUniqueLookup;
     use HasFiltersRecordsTrait;
     use HasFormsRecordsTrait;
     use HasTranslations;

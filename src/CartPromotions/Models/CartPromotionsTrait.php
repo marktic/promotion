@@ -75,21 +75,6 @@ trait CartPromotionsTrait
         return 'promotion_id';
     }
 
-    /**
-     * The ORM writes empty values as '' in the columns that are not nullable, and `exclusive` is a number.
-     *
-     * {@inheritDoc}
-     */
-    public function getQueryModelData($model)
-    {
-        $data = parent::getQueryModelData($model);
-        if (\array_key_exists('exclusive', $data)) {
-            $data['exclusive'] = $model->isExclusive() ? 1 : 0;
-        }
-
-        return $data;
-    }
-
     protected function generateTable(): string
     {
         return PackageConfig::tableName(PromotionModels::PROMOTIONS, CartPromotions::TABLE);
