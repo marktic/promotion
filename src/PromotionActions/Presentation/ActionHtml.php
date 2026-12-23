@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Marktic\Promotion\PromotionActions\Presentation;
 
-use Marktic\Promotion\Utility\Html;
 use Marktic\Promotion\PromotionActions\Models\PromotionAction;
 use Marktic\Promotion\Utility\PromotionModels;
+use Nip\Utility\EncodedHtmlString;
 
 class ActionHtml
 {
@@ -52,6 +52,6 @@ class ActionHtml
 
     protected function renderConfiguration(): string
     {
-        return Html::escape(json_encode($this->action->getConfiguration()->jsonSerialize()));
+        return EncodedHtmlString::encode(json_encode($this->action->getConfiguration()->jsonSerialize()), false);
     }
 }

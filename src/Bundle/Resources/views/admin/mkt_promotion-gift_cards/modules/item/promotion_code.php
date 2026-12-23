@@ -1,7 +1,7 @@
 <?php
 
-use Marktic\Promotion\Utility\Html;
 use Marktic\Promotion\Utility\PromotionModels;
+use Nip\Utility\EncodedHtmlString;
 use Nip\View\View;
 
 /** @var View $this */
@@ -23,7 +23,7 @@ $promotion = $promotion_code->getPromotion();
         </td>
         <td class="">
             <a href="<?= $promotion->getURL(); ?>" >
-                <?= Html::escape($promotion->getName()); ?>
+                <?= EncodedHtmlString::encode($promotion->getName(), false); ?>
             </a>
         </td>
     </tr>
@@ -33,7 +33,7 @@ $promotion = $promotion_code->getPromotion();
         </td>
         <td>
             <a href="<?= $promotion_code->getURL(); ?>" >
-                <?= Html::escape($promotion_code->getCode()); ?>
+                <?= EncodedHtmlString::encode($promotion_code->getCode(), false); ?>
             </a>
         </td>
     </tr>

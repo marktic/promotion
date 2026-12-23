@@ -1,8 +1,8 @@
 <?php declare(strict_types=1);
 
-use Marktic\Promotion\Utility\Html;
 use Marktic\Promotion\Bundle\Models\PromotionActions\PromotionAction;
 use Marktic\Promotion\CartPromotions\Models\CartPromotion;
+use Nip\Utility\EncodedHtmlString;
 use Nip\View\View;
 
 /**
@@ -15,11 +15,11 @@ $actions = $item->getPromotionActions();
 <tr>
     <td>
         <a href="<?= $item->getURL(); ?>" title="">
-            <?= Html::escape($item->getName()); ?>
+            <?= EncodedHtmlString::encode($item->getName(), false); ?>
         </a>
     </td>
     <td><?= $item->getTypeObject()->getLabelHTML(); ?></td>
-    <td><?= Html::escape($item->getCode()); ?></td>
+    <td><?= EncodedHtmlString::encode($item->getCode(), false); ?></td>
     <td>
         <?= $item->getUsed(); ?> /
         <?= $item->getUsageLimit(); ?>

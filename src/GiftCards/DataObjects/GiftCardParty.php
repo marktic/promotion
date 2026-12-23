@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Marktic\Promotion\GiftCards\DataObjects;
 
-use Marktic\Promotion\Utility\Html;
 use ByTIC\DataObjects\Behaviors\Serializable\SerializableTrait;
 use JsonSerializable;
+use Nip\Utility\EncodedHtmlString;
 use Serializable;
 
 /**
@@ -122,9 +122,9 @@ class GiftCardParty implements JsonSerializable, Serializable
 
     public function toHTML(): string
     {
-        $name = Html::escape(trim($this->first_name . ' ' . $this->last_name));
-        $email = Html::escape($this->email);
-        $phone = Html::escape($this->phone);
+        $name = EncodedHtmlString::encode(trim($this->first_name . ' ' . $this->last_name), false);
+        $email = EncodedHtmlString::encode($this->email, false);
+        $phone = EncodedHtmlString::encode($this->phone, false);
 
         return '<strong>' . $name . '</strong><br />'
             . '<a href="mailto:' . $email . '">' . $email . '</a><br />'

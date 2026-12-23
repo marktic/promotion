@@ -1,6 +1,6 @@
 <?php
 
-use Marktic\Promotion\Utility\Html;
+use Nip\Utility\EncodedHtmlString;
 use Nip\View\View;
 
 /** @var View $this */
@@ -12,7 +12,7 @@ $form = $this->get('form');
 ?>
 
 <h3>
-    <?= Html::escape($giftProduct->getName()); ?>
+    <?= EncodedHtmlString::encode($giftProduct->getName(), false); ?>
 </h3>
 
 <?= $form->render() ?>

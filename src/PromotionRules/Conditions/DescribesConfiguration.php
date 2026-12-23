@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Marktic\Promotion\PromotionRules\Conditions;
 
 use Marktic\Promotion\Base\Configurations\ModelConfiguration;
-use Marktic\Promotion\Utility\Html;
+use Nip\Utility\EncodedHtmlString;
 
 trait DescribesConfiguration
 {
@@ -15,8 +15,8 @@ trait DescribesConfiguration
         foreach ($configuration->toArray() as $name => $value) {
             $badges[] = \sprintf(
                 '<span class="badge bg-secondary"><strong class="text-uppercase">%s</strong>: %s</span>',
-                Html::escape($name),
-                Html::escape(print_r($value, true))
+                EncodedHtmlString::encode($name, false),
+                EncodedHtmlString::encode(print_r($value, true), false)
             );
         }
 

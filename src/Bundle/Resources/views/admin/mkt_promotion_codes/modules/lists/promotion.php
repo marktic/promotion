@@ -1,8 +1,8 @@
 <?php declare(strict_types=1);
 
-use Marktic\Promotion\Utility\Html;
 use ByTIC\Icons\Icons;
 use Marktic\Promotion\Utility\PromotionModels;
+use Nip\Utility\EncodedHtmlString;
 use Nip\View\View;
 
 /** @var View $this */
@@ -24,7 +24,7 @@ $type ??= 'view';
         <tr>
             <td>
                 <div class="bg-light fw-bold px-2 font-monospace">
-                    <?= Html::escape($item->code); ?>
+                    <?= EncodedHtmlString::encode($item->code, false); ?>
                 </div>
             </td>
             <td>

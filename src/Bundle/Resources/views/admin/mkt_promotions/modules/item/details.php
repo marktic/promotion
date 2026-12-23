@@ -1,8 +1,8 @@
 <?php declare(strict_types=1);
 
-use Marktic\Promotion\Utility\Html;
 use Marktic\Promotion\CartPromotions\Models\CartPromotion;
 use Marktic\Promotion\Utility\PromotionModels;
+use Nip\Utility\EncodedHtmlString;
 use Nip\View\View;
 
 /** @var View $this */
@@ -16,7 +16,7 @@ $item = $this->get('item');
     <tr>
         <td class="name"><?= translator()->trans('name'); ?>:</td>
         <td class="value">
-            <?= Html::escape($item->getName()); ?>
+            <?= EncodedHtmlString::encode($item->getName(), false); ?>
         </td>
     </tr>
     <tr>
@@ -24,7 +24,7 @@ $item = $this->get('item');
             <?= translator()->trans('code'); ?>:
         </td>
         <td class="value">
-            <?= Html::escape($item->getCode()); ?>
+            <?= EncodedHtmlString::encode($item->getCode(), false); ?>
         </td>
     </tr>
     <tr>

@@ -19,4 +19,11 @@ class GiftCardPartyTest extends AbstractTest
         self::assertStringNotContainsString('<script>', $html);
         self::assertStringNotContainsString('"onmouseover', $html);
     }
+
+    public function testToHTMLKeepsValuesEncodedByTheForms(): void
+    {
+        $html = GiftCardParty::from(['first_name' => 'Tom &amp; Jerry'])->toHTML();
+
+        self::assertStringContainsString('<strong>Tom &amp; Jerry</strong>', $html);
+    }
 }
