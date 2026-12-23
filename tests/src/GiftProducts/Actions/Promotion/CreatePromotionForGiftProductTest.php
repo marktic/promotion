@@ -18,4 +18,13 @@ class CreatePromotionForGiftProductTest extends AbstractTest
         self::assertFalse(CreatePromotionForGiftProduct::isInternalCode('gift-2026'));
         self::assertFalse(CreatePromotionForGiftProduct::isInternalCode(null));
     }
+
+    public function testGeneratedCodesAreRandomAndInternal(): void
+    {
+        $method = new \ReflectionMethod(CreatePromotionForGiftProduct::class, 'generateCode');
+        $first = $method->invoke(null);
+
+        self::assertNotSame($first, $method->invoke(null));
+        self::assertTrue(CreatePromotionForGiftProduct::isInternalCode($first));
+    }
 }
