@@ -17,4 +17,19 @@ trait FindsGiftCardByUuid
 
         return parent::getUrlModelKey($key);
     }
+
+    /**
+     * The database compares a numeric input as a number, so '4' finds the uuid '4d38…'.
+     */
+    protected function findItemFromRequest($request = false, $key = false)
+    {
+        $item = parent::findItemFromRequest($request, $key);
+        if (false !== $key || !\is_object($item)) {
+            return $item;
+        }
+
+        $uuid = (string) $this->getItemValueFromRequest($request, 'uuid');
+
+        return 0 === strcasecmp($uuid, (string) $item->getUuid()) ? $item : null;
+    }
 }
